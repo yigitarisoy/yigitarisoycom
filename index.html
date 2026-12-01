@@ -338,10 +338,13 @@
       return cleaned || ('shoot-' + (fallbackIndex + 1));
     }
 
-    const normalizedProjects = projects.map((proj, idx) => ({
-      ...proj,
-      slug: proj.id || slugify(proj.title, idx)
-    }));
+    const pageProjects = projects.filter(p => (p.category || 'work') === 'work');
+
+const normalizedProjects = pageProjects.map((proj, idx) => ({
+  ...proj,
+  slug: proj.id || slugify(proj.title, idx)
+}));
+
 
     function buildHomeGrid() {
       galleryEl.innerHTML = '';

@@ -4,6 +4,7 @@
 const projects = [
   {
     id: "gili-constructions"
+    category: "work"
     title: "Gili Constructions",
     notes: "On-site architectural & trade documentation"
     location: "Mornington, VIC",

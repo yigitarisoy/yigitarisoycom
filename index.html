@@ -31,6 +31,11 @@
       font-family: 'Inter', sans-serif;
       font-size: 13px;
       letter-spacing: 0.02em;
+      animation: pagefade 1.0s ease;
+    }
+    @keyframes pagefade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
     }
 
     header {
@@ -70,7 +75,6 @@
       display: grid;
       gap: 1rem;
       height: 580px;
-      /* Fade in on scroll */
       opacity: 0;
       transform: translateY(24px);
       transition: opacity 0.7s ease, transform 0.7s ease;
@@ -84,11 +88,12 @@
     .photo-row.full      { grid-template-columns: 1fr; height: 520px; }
 
     .photo-item {
+      position: relative;
       overflow: hidden;
       cursor: pointer;
       background: #e8e6e1;
     }
-    .photo-item a { display: block; width: 100%; height: 100%; }
+    .photo-item a.cover-link { display: block; width: 100%; height: 100%; }
     .photo-item img {
       width: 100%;
       height: 100%;
@@ -99,6 +104,34 @@
     }
     .photo-item img.loaded { opacity: 1; }
     .photo-item:hover img { transform: scale(1.03); }
+
+    .project-caption {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.52) 0%, transparent 45%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+      color: #f9f8f6;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .photo-item:hover .project-caption { opacity: 1; }
+
+    .project-caption .title {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .project-caption .meta {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
 
     footer {
       text-align: center;
@@ -120,15 +153,8 @@
       .photo-item { height: 260px; }
       .photo-row.full { height: auto !important; }
       .photo-row.full .photo-item { height: 320px; }
+      .project-caption { opacity: 1; padding: 1rem; }
     }
-
-    body {
-  animation: pagefade 1.0s ease;
-}
-@keyframes pagefade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
   </style>
 </head>
 <body>
@@ -157,13 +183,13 @@
     let i = 0;
     let rowIndex = 0;
 
-    while (i < photos.length) {
-      const remaining = photos.length - i;
+    while (i < projects.length) {
+      const remaining = projects.length - i;
 
       if (remaining === 1) {
         const row = document.createElement('div');
         row.className = 'photo-row full';
-        row.appendChild(makeItem(photos[i]));
+        row.appendChild(makeProjectCard(projects[i], i));
         gallery.appendChild(row);
         i++;
         break;
@@ -171,40 +197,65 @@
 
       const row = document.createElement('div');
       row.className = 'photo-row ' + (rowIndex % 2 === 0 ? 'big-left' : 'big-right');
-      row.appendChild(makeItem(photos[i])); i++;
-      if (i < photos.length) { row.appendChild(makeItem(photos[i])); i++; }
+      row.appendChild(makeProjectCard(projects[i], i)); i++;
+      if (i < projects.length) {
+        row.appendChild(makeProjectCard(projects[i], i));
+        i++;
+      }
       gallery.appendChild(row);
       rowIndex++;
     }
 
-    function makeItem(photo) {
+    function makeProjectCard(project, index) {
+      const galleryId = 'project-' + index;
       const div = document.createElement('div');
       div.className = 'photo-item';
-      const a = document.createElement('a');
-      a.href = 'gallery/' + photo.file;
-      a.className = 'glightbox';
-      a.setAttribute('data-gallery', 'portfolio');
+
+      const coverLink = document.createElement('a');
+      coverLink.href = 'gallery/' + project.cover;
+      coverLink.className = 'glightbox cover-link';
+      coverLink.setAttribute('data-gallery', galleryId);
+      coverLink.setAttribute('data-title', project.title + ' — ' + project.location);
+
       const img = document.createElement('img');
-      img.src = 'gallery/' + photo.file;
-      img.alt = '';
+      img.src = 'gallery/' + project.cover;
+      img.alt = project.title;
       img.loading = 'lazy';
       img.addEventListener('load', () => img.classList.add('loaded'));
       if (img.complete) img.classList.add('loaded');
-      a.appendChild(img);
-      div.appendChild(a);
+      coverLink.appendChild(img);
+
+      const caption = document.createElement('div');
+      caption.className = 'project-caption';
+      caption.innerHTML = `
+        <span class="title">${project.title}</span>
+        <span class="meta">${project.location} &middot; ${project.images.length} Photos</span>
+      `;
+
+      div.appendChild(coverLink);
+      div.appendChild(caption);
+
+      // Add remaining shoot photos to the same GLightbox gallery group
+      const orderedImages = [project.cover, ...project.images.filter(f => f !== project.cover)];
+      orderedImages.slice(1).forEach((file) => {
+        const hiddenLink = document.createElement('a');
+        hiddenLink.href = 'gallery/' + file;
+        hiddenLink.className = 'glightbox';
+        hiddenLink.setAttribute('data-gallery', galleryId);
+        hiddenLink.setAttribute('data-title', project.title + ' — ' + project.location);
+        hiddenLink.style.display = 'none';
+        div.appendChild(hiddenLink);
+      });
+
       return div;
     }
 
     GLightbox({ selector: '.glightbox' });
 
-    // Scroll fade-in observer
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry, idx) => {
         if (entry.isIntersecting) {
-          // Slight stagger for rows visible at same time
-          setTimeout(() => {
-            entry.target.classList.add('visible');
-          }, idx * 80);
+          setTimeout(() => entry.target.classList.add('visible'), idx * 80);
           observer.unobserve(entry.target);
         }
       });

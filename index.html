@@ -277,6 +277,74 @@
         grid-column: span 1;
       }
     }
+
+    .clients-strip {
+  padding: 3rem 1.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.clients-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.clients-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #777;
+  margin-bottom: 1.75rem;
+}
+
+.clients-logos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem 4rem;
+}
+
+.clients-logos li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clients-logos img {
+  max-height: 28px;        /* Uniform vertical height */
+  max-width: 130px;        /* Prevents wide text logos from dominating */
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: grayscale(100%);
+  opacity: 0.65;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.clients-logos img:hover {
+  opacity: 1;
+}
+
+/* If your homepage uses a dark background, uncomment this block to turn dark logos white: */
+/*
+.clients-strip {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.clients-logos img {
+  filter: grayscale(100%) brightness(0) invert(1);
+  opacity: 0.7;
+}
+.clients-logos img:hover {
+  opacity: 1;
+}
+*/
+
+
   </style>
 </head>
 <body>
@@ -313,7 +381,7 @@
       </div>
     </section>
   </main>
-  
+
    <!-- Your existing hero / intro section ends here -->
   </section>
 

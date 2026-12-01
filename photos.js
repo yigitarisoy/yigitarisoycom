@@ -3,13 +3,14 @@
 // All paths are relative to the `/gallery/` folder.
 const projects = [
   {
+    id: "gili-constructions"
     title: "Gili Constructions",
+    notes: "On-site architectural & trade documentation"
     location: "Mornington, VIC",
     cover: "photo1.jpg",
     images: [
       "photo1.jpg",
       "photo2.jpg",
-      "photo3.jpg",
       "photo3.jpg",
       "photo4.jpg",
       "photo5.jpg",

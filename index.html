@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>Yigit Arisoy — Melbourne Photographer</title>
 
-  <!-- SEO -->
   <meta name="description" content="Melbourne photographer specialising in real estate, property, and commercial photography. Based in Footscray, servicing the inner west and beyond.">
   <meta name="keywords" content="Melbourne photographer, real estate photography Melbourne, property photography, Footscray photographer, inner west Melbourne photography">
   <meta name="author" content="Yigit Arisoy">
 
-  <!-- Open Graph -->
   <meta property="og:title" content="Yigit Arisoy — Melbourne Photographer">
   <meta property="og:description" content="Real estate, property and commercial photography. Based in Footscray, Melbourne.">
   <meta property="og:url" content="https://yigitarisoy.com">
@@ -19,7 +17,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
   <link rel="icon" href="images/logo.png" type="image/png">
 
   <style>
@@ -31,7 +28,7 @@
       font-family: 'Inter', sans-serif;
       font-size: 13px;
       letter-spacing: 0.02em;
-      animation: pagefade 1.0s ease;
+      animation: pagefade 0.8s ease;
     }
     @keyframes pagefade {
       from { opacity: 0; }
@@ -64,6 +61,7 @@
     }
     nav a:hover, nav a.active { opacity: 1; }
 
+    /* Home thumbnail grid */
     .gallery {
       padding: 2rem 2.5rem;
       display: flex;
@@ -76,8 +74,8 @@
       gap: 1rem;
       height: 580px;
       opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
     }
     .photo-row.visible {
       opacity: 1;
@@ -93,7 +91,6 @@
       cursor: pointer;
       background: #e8e6e1;
     }
-    .photo-item a.cover-link { display: block; width: 100%; height: 100%; }
     .photo-item img {
       width: 100%;
       height: 100%;
@@ -105,7 +102,6 @@
     .photo-item img.loaded { opacity: 1; }
     .photo-item:hover img { transform: scale(1.04); }
 
-    /* Centered blur + dark tint overlay matching your Pixieset cover style */
     .project-caption {
       position: absolute;
       inset: 0;
@@ -131,11 +127,7 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       line-height: 1.25;
-      transform: translateY(6px);
-      transition: transform 0.35s ease;
     }
-    .photo-item:hover .project-caption .title { transform: translateY(0); }
-
     .project-caption .meta {
       font-size: 10px;
       font-weight: 500;
@@ -143,11 +135,7 @@
       text-transform: uppercase;
       opacity: 0.85;
       margin-top: 0.65rem;
-      transform: translateY(6px);
-      transition: transform 0.35s ease 0.03s;
     }
-    .photo-item:hover .project-caption .meta { transform: translateY(0); }
-
     .project-caption .view-btn {
       margin-top: 1.4rem;
       padding: 9px 22px;
@@ -157,10 +145,91 @@
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: #ffffff;
-      transform: translateY(6px);
-      transition: transform 0.35s ease 0.06s, background 0.25s ease;
     }
-    .photo-item:hover .project-caption .view-btn { transform: translateY(0); }
+
+    /* Scrollable single-shoot view */
+    .shoot-view {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 2.5rem 4rem;
+    }
+    .shoot-view.active { display: block; }
+
+    .shoot-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      gap: 1rem;
+    }
+
+    .back-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid rgba(26, 26, 26, 0.22);
+      color: #1a1a1a;
+      padding: 9px 18px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover {
+      background: #1a1a1a;
+      color: #f9f8f6;
+      border-color: #1a1a1a;
+    }
+
+    .shoot-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .shoot-header h1 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .shoot-header .shoot-meta {
+      margin-top: 0.5rem;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #777;
+    }
+    .shoot-header .shoot-notes {
+      margin-top: 0.9rem;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .shoot-photos {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .shoot-photos figure {
+      background: #e8e6e1;
+      overflow: hidden;
+    }
+    .shoot-photos img {
+      width: 100%;
+      height: auto;
+      max-height: 85vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .shoot-bottom-nav {
+      display: flex;
+      justify-content: center;
+      margin-top: 3.5rem;
+    }
 
     footer {
       text-align: center;
@@ -173,7 +242,6 @@
     footer a { color: #999; text-decoration: none; }
     footer a:hover { color: #1a1a1a; }
 
-    /* Mobile touchscreens: no hover state, keep image clear with subtle bottom bar */
     @media (max-width: 768px) {
       header { padding: 0 1.2rem; height: 70px; }
       .logo { height: 50px; }
@@ -194,9 +262,10 @@
         text-align: left;
         padding: 1.1rem;
       }
-      .project-caption .title { font-size: 14px; transform: none; }
-      .project-caption .meta { margin-top: 3px; transform: none; }
       .project-caption .view-btn { display: none; }
+
+      .shoot-view { padding: 1.5rem 1rem 3rem; }
+      .shoot-photos { gap: 1.2rem; }
     }
   </style>
 </head>
@@ -205,14 +274,35 @@
   <header>
     <img src="images/logo.png" alt="Yigit Arisoy" class="logo">
     <nav>
-      <a href="index.html" class="active">Home</a>
+      <a href="#home" id="navHome" class="active">Home</a>
       <a href="property.html">Property</a>
       <a href="https://www.instagram.com/yigitarsy" target="_blank" rel="noopener noreferrer">Instagram</a>
       <a href="contact.html">Contact</a>
     </nav>
   </header>
 
-  <div class="gallery" id="gallery"></div>
+  <main>
+    <div class="gallery" id="gallery"></div>
+
+    <section class="shoot-view" id="shootView" aria-live="polite">
+      <div class="shoot-topbar">
+        <button type="button" class="back-btn" id="backTop">&larr; Back to All Work</button>
+        <span id="shootCount" style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#888;"></span>
+      </div>
+
+      <div class="shoot-header">
+        <h1 id="shootTitle"></h1>
+        <div class="shoot-meta" id="shootMeta"></div>
+        <p class="shoot-notes" id="shootNotes"></p>
+      </div>
+
+      <div class="shoot-photos" id="shootPhotos"></div>
+
+      <div class="shoot-bottom-nav">
+        <button type="button" class="back-btn" id="backBottom">&larr; Back to All Work</button>
+      </div>
+    </section>
+  </main>
 
   <footer>
     &copy; 2025 Yigit Arisoy &nbsp;&middot;&nbsp;
@@ -220,45 +310,73 @@
   </footer>
 
   <script src="photos.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
-    const gallery = document.getElementById('gallery');
-    let i = 0;
-    let rowIndex = 0;
+    const galleryEl = document.getElementById('gallery');
+    const shootViewEl = document.getElementById('shootView');
+    const shootTitleEl = document.getElementById('shootTitle');
+    const shootMetaEl = document.getElementById('shootMeta');
+    const shootNotesEl = document.getElementById('shootNotes');
+    const shootPhotosEl = document.getElementById('shootPhotos');
+    const shootCountEl = document.getElementById('shootCount');
+    const navHomeEl = document.getElementById('navHome');
 
-    while (i < projects.length) {
-      const remaining = projects.length - i;
-
-      if (remaining === 1) {
-        const row = document.createElement('div');
-        row.className = 'photo-row full';
-        row.appendChild(makeProjectCard(projects[i], i));
-        gallery.appendChild(row);
-        i++;
-        break;
-      }
-
-      const row = document.createElement('div');
-      row.className = 'photo-row ' + (rowIndex % 2 === 0 ? 'big-left' : 'big-right');
-      row.appendChild(makeProjectCard(projects[i], i)); i++;
-      if (i < projects.length) {
-        row.appendChild(makeProjectCard(projects[i], i));
-        i++;
-      }
-      gallery.appendChild(row);
-      rowIndex++;
+    function slugify(text, fallbackIndex) {
+      const cleaned = (text || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      return cleaned || ('shoot-' + (fallbackIndex + 1));
     }
 
-    function makeProjectCard(project, index) {
-      const galleryId = 'project-' + index;
+    const normalizedProjects = projects.map((proj, idx) => ({
+      ...proj,
+      slug: proj.id || slugify(proj.title, idx)
+    }));
+
+    function buildHomeGrid() {
+      galleryEl.innerHTML = '';
+      let i = 0;
+      let rowIndex = 0;
+
+      while (i < normalizedProjects.length) {
+        const remaining = normalizedProjects.length - i;
+
+        if (remaining === 1) {
+          const row = document.createElement('div');
+          row.className = 'photo-row full';
+          row.appendChild(makeProjectCard(normalizedProjects[i]));
+          galleryEl.appendChild(row);
+          i++;
+          break;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'photo-row ' + (rowIndex % 2 === 0 ? 'big-left' : 'big-right');
+        row.appendChild(makeProjectCard(normalizedProjects[i])); i++;
+        if (i < normalizedProjects.length) {
+          row.appendChild(makeProjectCard(normalizedProjects[i]));
+          i++;
+        }
+        galleryEl.appendChild(row);
+        rowIndex++;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), idx * 80);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+
+      document.querySelectorAll('.photo-row').forEach(row => observer.observe(row));
+    }
+
+    function makeProjectCard(project) {
       const div = document.createElement('div');
       div.className = 'photo-item';
-
-      const coverLink = document.createElement('a');
-      coverLink.href = 'gallery/' + project.cover;
-      coverLink.className = 'glightbox cover-link';
-      coverLink.setAttribute('data-gallery', galleryId);
-      coverLink.setAttribute('data-title', project.title + (project.subtitle ? ' — ' + project.subtitle : ''));
+      div.addEventListener('click', () => openShoot(project.slug));
 
       const img = document.createElement('img');
       img.src = 'gallery/' + project.cover;
@@ -266,7 +384,6 @@
       img.loading = 'lazy';
       img.addEventListener('load', () => img.classList.add('loaded'));
       if (img.complete) img.classList.add('loaded');
-      coverLink.appendChild(img);
 
       const caption = document.createElement('div');
       caption.className = 'project-caption';
@@ -276,35 +393,75 @@
         <span class="view-btn">View Gallery</span>
       `;
 
-      div.appendChild(coverLink);
+      div.appendChild(img);
       div.appendChild(caption);
-
-      const orderedImages = [project.cover, ...project.images.filter(f => f !== project.cover)];
-      orderedImages.slice(1).forEach((file) => {
-        const hiddenLink = document.createElement('a');
-        hiddenLink.href = 'gallery/' + file;
-        hiddenLink.className = 'glightbox';
-        hiddenLink.setAttribute('data-gallery', galleryId);
-        hiddenLink.setAttribute('data-title', project.title + (project.subtitle ? ' — ' + project.subtitle : ''));
-        hiddenLink.style.display = 'none';
-        div.appendChild(hiddenLink);
-      });
-
       return div;
     }
 
-    GLightbox({ selector: '.glightbox' });
+    function openShoot(slug, updateHash = true) {
+      const project = normalizedProjects.find(p => p.slug === slug);
+      if (!project) {
+        showHome(updateHash);
+        return;
+      }
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, idx) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => entry.target.classList.add('visible'), idx * 80);
-          observer.unobserve(entry.target);
-        }
+      if (updateHash) {
+        window.location.hash = '/' + project.slug + '/';
+      }
+
+      galleryEl.style.display = 'none';
+      shootViewEl.classList.add('active');
+      navHomeEl.classList.remove('active');
+
+      shootTitleEl.textContent = project.title;
+      shootMetaEl.textContent = [project.subtitle, project.images.length + ' Photos'].filter(Boolean).join(' · ');
+      shootNotesEl.textContent = project.notes || '';
+      shootNotesEl.style.display = project.notes ? 'block' : 'none';
+      shootCountEl.textContent = project.images.length + ' Frames';
+
+      shootPhotosEl.innerHTML = '';
+      project.images.forEach((file, idx) => {
+        const figure = document.createElement('figure');
+        const img = document.createElement('img');
+        img.src = 'gallery/' + file;
+        img.alt = project.title + ' — image ' + (idx + 1);
+        img.loading = idx < 2 ? 'eager' : 'lazy';
+        figure.appendChild(img);
+        shootPhotosEl.appendChild(figure);
       });
-    }, { threshold: 0.08 });
 
-    document.querySelectorAll('.photo-row').forEach(row => observer.observe(row));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function showHome(updateHash = true) {
+      if (updateHash && window.location.hash) {
+        history.pushState('', document.title, window.location.pathname + window.location.search);
+      }
+      shootViewEl.classList.remove('active');
+      galleryEl.style.display = 'flex';
+      navHomeEl.classList.add('active');
+      buildHomeGrid();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function syncWithHash() {
+      const rawHash = window.location.hash.replace(/^#\/?|\/$/g, '');
+      if (rawHash && rawHash !== 'home') {
+        openShoot(rawHash, false);
+      } else {
+        showHome(false);
+      }
+    }
+
+    document.getElementById('backTop').addEventListener('click', () => showHome(true));
+    document.getElementById('backBottom').addEventListener('click', () => showHome(true));
+    navHomeEl.addEventListener('click', (e) => {
+      e.preventDefault();
+      showHome(true);
+    });
+    window.addEventListener('hashchange', syncWithHash);
+
+    syncWithHash();
   </script>
 </body>
 </html>

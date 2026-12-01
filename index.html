@@ -83,7 +83,19 @@
     }
     .photo-row.big-left  { grid-template-columns: 2fr 1fr; }
     .photo-row.big-right { grid-template-columns: 1fr 2fr; }
-    .photo-row.full      { grid-template-columns: 1fr; height: 520px; }
+    /* Replace your current .photo-row.full rule with this */
+.photo-row.full {
+  grid-template-columns: 1fr;
+  height: auto;
+  max-width: 920px;        /* Keeps the cover card framed instead of ultrawide */
+  width: 100%;
+  margin: 0 auto;          /* Centers it on desktop */
+}
+
+.photo-row.full .photo-item {
+  aspect-ratio: 16 / 10;   /* Or 3 / 2 for a slightly taller frame */
+  height: auto;
+}
 
     .photo-item {
       position: relative;
@@ -278,6 +290,10 @@
       }
     }
 
+.clients-logos img.invert-logo {
+  filter: grayscale(100%) brightness(0);
+}
+
     .clients-strip {
   padding: 3rem 1.5rem;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
@@ -392,7 +408,7 @@
       <ul class="clients-logos">
         <li><img src="logos/bay-marketing.jpg" alt="Bay Marketing" loading="lazy"></li>
         <li><img src="logos/obrien.png" alt="O'Brien Real Estate" loading="lazy"></li>
-        <li><img src="logos/gili.webp" alt="Gili Constructions" loading="lazy"></li>
+        <li><img src="logos/gili.webp" alt="Gili Constructions" class="invert-logo" loading="lazy"></li>
       </ul>
     </div>
   </section>

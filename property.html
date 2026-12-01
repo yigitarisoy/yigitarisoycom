@@ -274,6 +274,8 @@
         grid-column: span 1;
       }
     }
+
+
     .clients-strip {
   padding: 3rem 1.5rem;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
@@ -325,6 +327,11 @@
 .clients-logos img:hover {
   opacity: 1;
 }
+
+.clients-logos img.invert-logo {
+  filter: grayscale(100%) brightness(0);
+}
+
 
 /* If your homepage uses a dark background, uncomment this block to turn dark logos white: */
 /*
@@ -387,7 +394,8 @@
       <ul class="clients-logos">
         <li><img src="logos/bay-marketing.jpg" alt="Bay Marketing" loading="lazy"></li>
         <li><img src="logos/obrien.png" alt="O'Brien Real Estate" loading="lazy"></li>
-        <li><img src="logos/gili.webp" alt="Gili Constructions" loading="lazy"></li>
+        <li><img src="logos/gili.webp" alt="Gili Constructions" class="invert-logo" loading="lazy"></li>
+
       </ul>
     </div>
   </section>

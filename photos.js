@@ -74,5 +74,36 @@ const projects = [
     
     ]
   },
-
+{
+    id: "beaumont-parade",
+    category: "property",
+    title: "Beaumont Parade",
+    notes: "Rental Photohraphy Package",
+    location: "Footscray, VIC",
+    cover: "photo67.jpg",
+    images: [
+      "photo51.jpg",
+      "photo52.jpg",
+      "photo53.jpg",
+      "photo54.jpg",
+      "photo55.jpg",
+      "photo56.jpg",
+      "photo57.jpg",
+      "photo58.jpg",
+      "photo59.jpg",
+      "photo60.jpg",
+      "photo61.jpg",
+      "photo62.jpg",
+      "photo63.jpg",
+      "photo64.jpg",
+      "photo65.jpg",
+      "photo66.jpg",
+      "photo67.jpg",
+      "photo68.jpg",
+      "photo69.jpg",
+      "photo70.jpg",
+      "photo71.jpg",
+    
+    ]
+  },
 ];

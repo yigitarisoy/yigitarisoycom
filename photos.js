@@ -46,7 +46,7 @@ const projects = [
     id: "cross-street",
     category: "property",
     title: "Cross Street",
-    notes: "Rental Photohraphy Package",
+    notes: "Rental Photography Package",
     location: "Footscray, VIC",
     cover: "photo47.jpg",
     images: [
@@ -78,7 +78,7 @@ const projects = [
     id: "beaumont-parade",
     category: "property",
     title: "Beaumont Parade",
-    notes: "Rental Photohraphy Package",
+    notes: "Rental Photography Package",
     location: "Footscray, VIC",
     cover: "photo67.jpg",
     images: [

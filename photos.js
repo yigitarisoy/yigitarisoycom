@@ -42,4 +42,37 @@ const projects = [
     ]
   },
 
+   {
+    id: "cross-street",
+    category: "property",
+    title: "Cross Street",
+    notes: "Rental Photohraphy Package",
+    location: "Footscray, VIC",
+    cover: "photo48.jpg",
+    images: [
+      "photo30.jpg",
+      "photo31.jpg",
+      "photo32.jpg",
+      "photo33.jpg",
+      "photo34.jpg",
+      "photo35.jpg",
+      "photo36.jpg",
+      "photo37.jpg",
+      "photo38.jpg",
+      "photo39.jpg",
+      "photo40.jpg",
+      "photo41.jpg",
+      "photo42.jpg",
+      "photo43.jpg",
+      "photo44.jpg",
+      "photo45.jpg",
+      "photo46.jpg",
+      "photo47.jpg",
+      "photo48.jpg",
+      "photo49.jpg",
+      "photo50.jpg",
+    
+    ]
+  },
+
 ];

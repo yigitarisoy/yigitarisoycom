@@ -48,7 +48,7 @@ const projects = [
     title: "Cross Street",
     notes: "Rental Photohraphy Package",
     location: "Footscray, VIC",
-    cover: "photo48.jpg",
+    cover: "photo47.jpg",
     images: [
       "photo30.jpg",
       "photo31.jpg",

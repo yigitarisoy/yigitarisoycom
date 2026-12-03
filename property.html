@@ -114,12 +114,12 @@
     }
     .photo-item:hover img { transform: scale(1.025); }
 
-    /* Full-resolution lightbox modal */
+    /* Full-resolution lightbox modal with prev/next navigation */
     .lightbox {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(18, 17, 15, 0.92);
+      background: rgba(18, 17, 15, 0.93);
       z-index: 200;
       align-items: center;
       justify-content: center;
@@ -127,28 +127,40 @@
     }
     .lightbox.open { display: flex; }
     .lightbox img {
-      max-width: 92vw;
-      max-height: 88vh;
+      max-width: 90vw;
+      max-height: 84vh;
       object-fit: contain;
       display: block;
     }
-    .lightbox-close {
+    .lightbox-btn {
       position: fixed;
-      top: 1.25rem;
-      right: 1.5rem;
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.4);
       color: #ffffff;
       font-family: 'Inter', sans-serif;
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       padding: 8px 14px;
       cursor: pointer;
+      transition: background 0.2s, color 0.2s;
     }
-    .lightbox-close:hover {
+    .lightbox-btn:hover {
       background: #ffffff;
       color: #1a1a1a;
+    }
+    .lightbox-close { top: 1.25rem; right: 1.5rem; }
+    .lightbox-prev  { bottom: 1.25rem; left: 1.5rem; }
+    .lightbox-next  { bottom: 1.25rem; right: 1.5rem; }
+    .lightbox-counter {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
     }
 
     footer {
@@ -245,9 +257,152 @@
   </main>
 
   <div class="lightbox" id="lightbox" aria-hidden="true">
-    <button type="button" class="lightbox-close" id="lightboxClose">Close</button>
+    <button type="button" class="lightbox-btn lightbox-close" id="lightboxClose">Close</button>
     <img id="lightboxImg" src="" alt="">
+    <button type="button" class="lightbox-btn lightbox-prev" id="lightboxPrev">← Prev</button>
+    <span class="lightbox-counter" id="lightboxCounter"></span>
+    <button type="button" class="lightbox-btn lightbox-next" id="lightboxNext">Next →</button>
   </div>
 
   <footer>
-    © 2025 Yigit Arisoy
+    © 2025 Yigit Arisoy  · 
+    <a href="https://www.instagram.com/yigitarsy" target="_blank" rel="noopener noreferrer">Instagram</a>
+  </footer>
+
+  <script src="photos.js"></script>
+  <script>
+    const galleryEl = document.getElementById('gallery');
+    const lightboxEl = document.getElementById('lightbox');
+    const lightboxImgEl = document.getElementById('lightboxImg');
+    const lightboxCloseEl = document.getElementById('lightboxClose');
+    const lightboxPrevEl = document.getElementById('lightboxPrev');
+    const lightboxNextEl = document.getElementById('lightboxNext');
+    const lightboxCounterEl = document.getElementById('lightboxCounter');
+
+    let activePhotos = [];
+    let currentIndex = 0;
+
+    function showLightboxAt(index) {
+      if (!activePhotos.length) return;
+      currentIndex = (index + activePhotos.length) % activePhotos.length;
+      const item = activePhotos[currentIndex];
+      lightboxImgEl.src = item.src;
+      lightboxImgEl.alt = item.alt || '';
+      lightboxCounterEl.textContent = (currentIndex + 1) + ' / ' + activePhotos.length;
+      lightboxEl.classList.add('open');
+      lightboxEl.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLightbox() {
+      lightboxEl.classList.remove('open');
+      lightboxEl.setAttribute('aria-hidden', 'true');
+      lightboxImgEl.src = '';
+    }
+
+    lightboxCloseEl.addEventListener('click', closeLightbox);
+    lightboxPrevEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showLightboxAt(currentIndex - 1);
+    });
+    lightboxNextEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showLightboxAt(currentIndex + 1);
+    });
+    lightboxEl.addEventListener('click', (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!lightboxEl.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showLightboxAt(currentIndex - 1);
+      if (e.key === 'ArrowRight') showLightboxAt(currentIndex + 1);
+    });
+
+    function makePhotoCard(item, index) {
+      const div = document.createElement('div');
+      div.className = 'photo-item is-landscape';
+
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = item.alt;
+      img.decoding = 'async';
+
+      img.addEventListener('load', () => {
+        if (img.naturalHeight > img.naturalWidth) {
+          div.classList.remove('is-landscape');
+          div.classList.add('is-portrait');
+        } else {
+          div.classList.remove('is-portrait');
+          div.classList.add('is-landscape');
+        }
+        if (img.decode) img.decode().catch(() => {});
+      });
+
+      img.addEventListener('error', () => {
+        div.style.display = 'none';
+      });
+
+      div.addEventListener('click', () => showLightboxAt(index));
+      div.appendChild(img);
+      return div;
+    }
+
+    function renderImmediateGrid(items) {
+      galleryEl.innerHTML = '';
+      let i = 0;
+      let rowIndex = 0;
+
+      while (i < items.length) {
+        const remaining = items.length - i;
+
+        if (remaining === 1) {
+          const row = document.createElement('div');
+          row.className = 'photo-row single';
+          row.appendChild(makePhotoCard(items[i], i));
+          galleryEl.appendChild(row);
+          i++;
+          break;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'photo-row ' + (rowIndex % 2 === 0 ? 'big-left' : 'big-right');
+        row.appendChild(makePhotoCard(items[i], i));
+        i++;
+        if (i < items.length) {
+          row.appendChild(makePhotoCard(items[i], i));
+          i++;
+        }
+        galleryEl.appendChild(row);
+        rowIndex++;
+      }
+    }
+
+    function buildPropertyGrid() {
+      const list = Array.isArray(window.projects) ? window.projects : [];
+      const matched = list.filter(p => {
+        const cat = (p.category || '').toLowerCase();
+        return cat === 'property' || cat.includes('property') || cat.includes('real');
+      });
+      const source = matched.length > 0 ? matched : list;
+
+      const rawPhotos = [];
+      source.forEach(project => {
+        (project.images || []).forEach((item, idx) => {
+          const file = typeof item === 'string' ? item : item.file;
+          if (file) {
+            rawPhotos.push({
+              src: 'gallery/' + file,
+              alt: (project.title || 'Property') + ' ' + (idx + 1)
+            });
+          }
+        });
+      });
+
+      activePhotos = rawPhotos;
+      renderImmediateGrid(activePhotos);
+    }
+
+    buildPropertyGrid();
+  </script>
+</body>
+</html>

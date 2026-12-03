@@ -101,7 +101,7 @@
     }
     .photo-row.big-left .photo-item,
     .photo-row.big-right .photo-item {
-      height: 540px;
+      height: 520px;
     }
 
     .photo-item img {
@@ -114,7 +114,7 @@
     }
     .photo-item:hover img { transform: scale(1.025); }
 
-    /* Full-resolution lightbox modal with prev/next navigation */
+    /* Lightbox modal with prev/next navigation */
     .lightbox {
       display: none;
       position: fixed;
@@ -378,11 +378,8 @@
     }
 
     function buildPropertyGrid() {
-      const list = Array.isArray(window.projects) ? window.projects : [];
-      const matched = list.filter(p => {
-        const cat = (p.category || '').toLowerCase();
-        return cat === 'property' || cat.includes('property') || cat.includes('real');
-      });
+      const list = typeof projects !== 'undefined' && Array.isArray(projects) ? projects : [];
+      const matched = list.filter(p => (p.category || '').toLowerCase() === 'property');
       const source = matched.length > 0 ? matched : list;
 
       const rawPhotos = [];

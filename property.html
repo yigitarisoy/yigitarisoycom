@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>Property — Yigit Arisoy</title>
-  <meta name="description" content="Real estate and property photography by Yigit Arisoy. Based in Footscray, Melbourne. Servicing the inner west and surrounds.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +12,6 @@
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
 
     html, body {
       max-width: 100%;
@@ -26,9 +24,6 @@
       font-family: 'Inter', sans-serif;
       font-size: 13px;
       letter-spacing: 0.02em;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       animation: pagefade 0.8s ease;
     }
     @keyframes pagefade {
@@ -62,9 +57,6 @@
     }
     nav a:hover, nav a.active { opacity: 1; }
 
-    main { flex: 1; }
-
-    /* Property thumbnail grid */
     .gallery {
       padding: 2rem 2.5rem;
       display: flex;
@@ -86,155 +78,71 @@
     }
     .photo-row.big-left  { grid-template-columns: 2fr 1fr; }
     .photo-row.big-right { grid-template-columns: 1fr 2fr; }
-    .photo-row.full      { grid-template-columns: 1fr; height: 520px; }
+    .photo-row.full {
+      grid-template-columns: 1fr;
+      height: auto;
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .photo-row.full .photo-item {
+      aspect-ratio: 16 / 10;
+      height: auto;
+    }
 
     .photo-item {
       position: relative;
       overflow: hidden;
       cursor: pointer;
       background: #e8e6e1;
+      min-width: 0;
     }
     .photo-item img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
       display: block;
       transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s;
       opacity: 0;
     }
     .photo-item img.loaded { opacity: 1; }
-    .photo-item:hover img { transform: scale(1.04); }
+    .photo-item:hover img { transform: scale(1.03); }
 
-    .project-caption {
-      position: absolute;
+    .lightbox {
+      display: none;
+      position: fixed;
       inset: 0;
-      background: rgba(18, 17, 15, 0.34);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      flex-direction: column;
+      background: rgba(18, 17, 15, 0.9);
+      z-index: 200;
       align-items: center;
       justify-content: center;
-      text-align: center;
       padding: 2rem;
-      color: #ffffff;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
     }
-    .photo-item:hover .project-caption { opacity: 1; }
-
-    .project-caption .title {
-      font-size: clamp(1.1rem, 2vw, 1.65rem);
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      line-height: 1.25;
-    }
-    .project-caption .meta {
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      opacity: 0.85;
-      margin-top: 0.65rem;
-    }
-    .project-caption .view-btn {
-      margin-top: 1.4rem;
-      padding: 9px 22px;
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      font-size: 9.5px;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-
-    /* Scrollable single-shoot view */
-    .shoot-view {
-      display: none;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 2.5rem 2.5rem 4rem;
-    }
-    .shoot-view.active { display: block; }
-
-    .shoot-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 2.5rem;
-      gap: 1rem;
-    }
-
-    .back-btn {
-      appearance: none;
-      background: transparent;
-      border: 1px solid rgba(26, 26, 26, 0.22);
-      color: #1a1a1a;
-      padding: 9px 18px;
-      font-family: 'Inter', sans-serif;
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s, border-color 0.2s;
-    }
-    .back-btn:hover {
-      background: #1a1a1a;
-      color: #f9f8f6;
-      border-color: #1a1a1a;
-    }
-
-    .shoot-header {
-      text-align: center;
-      margin-bottom: 3rem;
-    }
-    .shoot-header h1 {
-      font-size: clamp(1.5rem, 3vw, 2.2rem);
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-    .shoot-header .shoot-meta {
-      margin-top: 0.5rem;
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: #777;
-    }
-    .shoot-header .shoot-notes {
-      margin-top: 0.9rem;
-      font-size: 12px;
-      color: #666;
-    }
-
-    .shoot-photos {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-auto-flow: dense;
-      gap: 1.5rem;
-      align-items: start;
-    }
-    .shoot-photos figure {
-      background: #e8e6e1;
-      overflow: hidden;
-      grid-column: span 2;
-    }
-    .shoot-photos figure.half {
-      grid-column: span 1;
-    }
-    .shoot-photos img {
-      width: 100%;
-      height: auto;
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 88vh;
+      object-fit: contain;
       display: block;
     }
-
-    .shoot-bottom-nav {
-      display: flex;
-      justify-content: center;
-      margin-top: 3.5rem;
+    .lightbox-close {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.5rem;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .lightbox-close:hover {
+      background: #ffffff;
+      color: #1a1a1a;
     }
 
     footer {
@@ -254,105 +162,10 @@
       nav { gap: 1.2rem; }
       .gallery { padding: 1rem; gap: 0.6rem; }
       .photo-row { grid-template-columns: 1fr !important; height: auto !important; }
-      .photo-item { height: 280px; }
-      .photo-row.full { height: auto !important; }
-      .photo-row.full .photo-item { height: 320px; }
-
-      .project-caption {
-        opacity: 1;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        background: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, transparent 55%);
-        justify-content: flex-end;
-        align-items: flex-start;
-        text-align: left;
-        padding: 1.1rem;
-      }
-      .project-caption .view-btn { display: none; }
-
-      .shoot-view { padding: 1.5rem 1rem 3rem; }
-      .shoot-photos {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-      }
-      .shoot-photos figure,
-      .shoot-photos figure.half {
-        grid-column: span 1;
-      }
+      .photo-item { height: 280px; width: 100%; }
+      .photo-row.full { max-width: 100%; height: auto !important; }
+      .photo-row.full .photo-item { aspect-ratio: auto; height: 280px; width: 100%; }
     }
-
-
-    .clients-strip {
-  padding: 3rem 1.5rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.clients-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.clients-label {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: #777;
-  margin-bottom: 1.75rem;
-}
-
-.clients-logos {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 2rem 4rem;
-}
-
-.clients-logos li {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.clients-logos img {
-  max-height: 28px;        /* Uniform vertical height */
-  max-width: 130px;        /* Prevents wide text logos from dominating */
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  filter: grayscale(100%);
-  opacity: 0.65;
-  transition: opacity 0.25s ease, filter 0.25s ease;
-}
-
-.clients-logos img:hover {
-  opacity: 1;
-}
-
-.clients-logos img.invert-logo {
-  filter: grayscale(100%) brightness(0);
-}
-
-
-/* If your homepage uses a dark background, uncomment this block to turn dark logos white: */
-/*
-.clients-strip {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-.clients-logos img {
-  filter: grayscale(100%) brightness(0) invert(1);
-  opacity: 0.7;
-}
-.clients-logos img:hover {
-  opacity: 1;
-}
-*/
-
   </style>
 </head>
 <body>
@@ -361,7 +174,7 @@
     <img src="images/logo.png" alt="Yigit Arisoy" class="logo">
     <nav>
       <a href="index.html">Home</a>
-      <a href="#property" id="navProperty" class="active">Property</a>
+      <a href="property.html" class="active">Property</a>
       <a href="https://www.instagram.com/yigitarsy" target="_blank" rel="noopener noreferrer">Instagram</a>
       <a href="contact.html">Contact</a>
     </nav>
@@ -369,115 +182,93 @@
 
   <main>
     <div class="gallery" id="gallery"></div>
-
-    <section class="shoot-view" id="shootView" aria-live="polite">
-      <div class="shoot-topbar">
-        <button type="button" class="back-btn" id="backTop">← Back to Property</button>
-        <span id="shootCount" style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#888;"></span>
-      </div>
-
-      <div class="shoot-header">
-        <h1 id="shootTitle"></h1>
-        <div class="shoot-meta" id="shootMeta"></div>
-        <p class="shoot-notes" id="shootNotes"></p>
-      </div>
-
-      <div class="shoot-photos" id="shootPhotos"></div>
-
-      <div class="shoot-bottom-nav">
-        <button type="button" class="back-btn" id="backBottom">← Back to Property</button>
-      </div>
-    </section>
   </main>
 
-    <!-- Your existing hero / intro section ends here -->
-  </section>
-
-  <!-- PASTE THE CLIENT LOGOS HTML HERE -->
-  <section class="clients-strip" aria-label="Selected Clients and Collaborators">
-    <div class="clients-container">
-      <p class="clients-label">Selected Clients &amp; Collaborators</p>
-      <ul class="clients-logos">
-        <li><img src="logos/bay-marketing.jpg" alt="Bay Marketing" loading="lazy"></li>
-        <li><img src="logos/obrien.png" alt="O'Brien Real Estate" loading="lazy"></li>
-        <li><img src="logos/gili.webp" alt="Gili Constructions" class="invert-logo" loading="lazy"></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Your existing footer or gallery starts below -->
-
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxClose">Close</button>
+    <img id="lightboxImg" src="" alt="">
+  </div>
 
   <footer>
     © 2025 Yigit Arisoy  · 
-    <a href="https://www.instagram.com/yigitarsy" target="_blank">Instagram</a>
+    <a href="https://www.instagram.com/yigitarsy" target="_blank" rel="noopener noreferrer">Instagram</a>
   </footer>
 
   <script src="photos.js"></script>
   <script>
-      <script src="photos.js"></script>
-  <script>
     const galleryEl = document.getElementById('gallery');
-    const shootViewEl = document.getElementById('shootView');
-    const shootTitleEl = document.getElementById('shootTitle');
-    const shootMetaEl = document.getElementById('shootMeta');
-    const shootNotesEl = document.getElementById('shootNotes');
-    const shootPhotosEl = document.getElementById('shootPhotos');
-    const shootCountEl = document.getElementById('shootCount');
-    const navHomeEl = document.getElementById('navHome');
+    const lightboxEl = document.getElementById('lightbox');
+    const lightboxImgEl = document.getElementById('lightboxImg');
+    const lightboxCloseEl = document.getElementById('lightboxClose');
 
-    function slugify(text, fallbackIndex) {
-      const cleaned = (text || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      return cleaned || ('shoot-' + (fallbackIndex + 1));
+    function openLightbox(src, alt) {
+      lightboxImgEl.src = src;
+      lightboxImgEl.alt = alt || '';
+      lightboxEl.classList.add('open');
+      lightboxEl.setAttribute('aria-hidden', 'false');
     }
 
-    const pageProjects = projects.filter(p => (p.category || 'work') === 'work');
-
-    const normalizedProjects = pageProjects.map((proj, idx) => ({
-      ...proj,
-      slug: proj.id || slugify(proj.title, idx)
-    }));
-
-    // Fisher-Yates shuffle so photos appear in a fresh random order each visit
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
+    function closeLightbox() {
+      lightboxEl.classList.remove('open');
+      lightboxEl.setAttribute('aria-hidden', 'true');
+      lightboxImgEl.src = '';
     }
 
-    function buildHomeGrid() {
+    lightboxCloseEl.addEventListener('click', closeLightbox);
+    lightboxEl.addEventListener('click', (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightboxEl.classList.contains('open')) closeLightbox();
+    });
+
+    function makePhotoCard(file, altText) {
+      const div = document.createElement('div');
+      div.className = 'photo-item';
+      const fullSrc = 'gallery/' + file;
+
+      const img = document.createElement('img');
+      img.src = fullSrc;
+      img.alt = altText || '';
+      img.loading = 'lazy';
+      img.addEventListener('load', () => img.classList.add('loaded'));
+      if (img.complete) img.classList.add('loaded');
+
+      div.addEventListener('click', () => openLightbox(fullSrc, altText));
+      div.appendChild(img);
+      return div;
+    }
+
+    function buildPropertyGrid() {
       galleryEl.innerHTML = '';
 
-      // Flatten all images across your 'work' projects into one list
+      // Looks for projects with category === 'property'; falls back to all projects if none match
+      const matched = projects.filter(p => (p.category || '').toLowerCase() === 'property');
+      const sourceProjects = matched.length > 0 ? matched : projects;
+
       const allPhotos = [];
-      normalizedProjects.forEach(project => {
-        project.images.forEach(item => {
+      sourceProjects.forEach(project => {
+        (project.images || []).forEach((item, idx) => {
           const file = typeof item === 'string' ? item : item.file;
-          allPhotos.push({
-            file: file,
-            project: project
-          });
+          if (file) {
+            allPhotos.push({
+              file,
+              alt: (project.title || 'Property') + ' ' + (idx + 1)
+            });
+          }
         });
       });
-
-      const shuffledPhotos = shuffleArray(allPhotos);
 
       let i = 0;
       let rowIndex = 0;
 
-      while (i < shuffledPhotos.length) {
-        const remaining = shuffledPhotos.length - i;
+      while (i < allPhotos.length) {
+        const remaining = allPhotos.length - i;
 
         if (remaining === 1) {
           const row = document.createElement('div');
           row.className = 'photo-row full';
-          row.appendChild(makePhotoCard(shuffledPhotos[i]));
+          row.appendChild(makePhotoCard(allPhotos[i].file, allPhotos[i].alt));
           galleryEl.appendChild(row);
           i++;
           break;
@@ -485,10 +276,10 @@
 
         const row = document.createElement('div');
         row.className = 'photo-row ' + (rowIndex % 2 === 0 ? 'big-left' : 'big-right');
-        row.appendChild(makePhotoCard(shuffledPhotos[i]));
+        row.appendChild(makePhotoCard(allPhotos[i].file, allPhotos[i].alt));
         i++;
-        if (i < shuffledPhotos.length) {
-          row.appendChild(makePhotoCard(shuffledPhotos[i]));
+        if (i < allPhotos.length) {
+          row.appendChild(makePhotoCard(allPhotos[i].file, allPhotos[i].alt));
           i++;
         }
         galleryEl.appendChild(row);
@@ -507,115 +298,7 @@
       document.querySelectorAll('.photo-row').forEach(row => observer.observe(row));
     }
 
-    function makePhotoCard(photoObj) {
-      const { file, project } = photoObj;
-      const div = document.createElement('div');
-      div.className = 'photo-item';
-      div.addEventListener('click', () => openShoot(project.slug));
-
-      const img = document.createElement('img');
-      img.src = 'gallery/' + file;
-      img.alt = project.title;
-      img.loading = 'lazy';
-      img.addEventListener('load', () => img.classList.add('loaded'));
-      if (img.complete) img.classList.add('loaded');
-
-      const caption = document.createElement('div');
-      caption.className = 'project-caption';
-      caption.innerHTML = `
-        <span class="title">${project.title}</span>
-        <span class="meta">${project.subtitle || (project.images.length + ' Photos')}</span>
-        <span class="view-btn">View Gallery</span>
-      `;
-
-      div.appendChild(img);
-      div.appendChild(caption);
-      return div;
-    }
-
-    function applyLayout(figure, img, wideOverride) {
-      if (typeof wideOverride === 'boolean') {
-        figure.classList.toggle('half', !wideOverride);
-        return;
-      }
-      if (img.naturalWidth && img.naturalHeight && img.naturalHeight >= img.naturalWidth) {
-        figure.classList.add('half');
-      }
-    }
-
-    function openShoot(slug, updateHash = true) {
-      const project = normalizedProjects.find(p => p.slug === slug);
-      if (!project) {
-        showHome(updateHash);
-        return;
-      }
-
-      if (updateHash) {
-        window.location.hash = '/' + project.slug + '/';
-      }
-
-      galleryEl.style.display = 'none';
-      shootViewEl.classList.add('active');
-      navHomeEl.classList.remove('active');
-
-      shootTitleEl.textContent = project.title;
-      shootMetaEl.textContent = [project.subtitle, project.images.length + ' Photos'].filter(Boolean).join(' · ');
-      shootNotesEl.textContent = project.notes || '';
-      shootNotesEl.style.display = project.notes ? 'block' : 'none';
-      shootCountEl.textContent = project.images.length + ' Frames';
-
-      shootPhotosEl.innerHTML = '';
-      project.images.forEach((item, idx) => {
-        const file = typeof item === 'string' ? item : item.file;
-        const wideOverride = typeof item === 'object' ? item.wide : undefined;
-
-        const figure = document.createElement('figure');
-        const img = document.createElement('img');
-        img.src = 'gallery/' + file;
-        img.alt = project.title + ' — image ' + (idx + 1);
-        img.loading = idx < 3 ? 'eager' : 'lazy';
-
-        img.addEventListener('load', () => applyLayout(figure, img, wideOverride));
-        if (img.complete) applyLayout(figure, img, wideOverride);
-
-        figure.appendChild(img);
-        shootPhotosEl.appendChild(figure);
-      });
-
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-
-    function showHome(updateHash = true) {
-      if (updateHash && window.location.hash) {
-        history.pushState('', document.title, window.location.pathname + window.location.search);
-      }
-      shootViewEl.classList.remove('active');
-      galleryEl.style.display = 'flex';
-      navHomeEl.classList.add('active');
-      buildHomeGrid();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-
-    function syncWithHash() {
-      const rawHash = window.location.hash.replace(/^#\/?|\/$/g, '');
-      if (rawHash && rawHash !== 'home') {
-        openShoot(rawHash, false);
-      } else {
-        showHome(false);
-      }
-    }
-
-    document.getElementById('backTop').addEventListener('click', () => showHome(true));
-    document.getElementById('backBottom').addEventListener('click', () => showHome(true));
-    navHomeEl.addEventListener('click', (e) => {
-      e.preventDefault();
-      showHome(true);
-    });
-    window.addEventListener('hashchange', syncWithHash);
-
-    syncWithHash();
-  </script>
-
+    buildPropertyGrid();
   </script>
 </body>
 </html>

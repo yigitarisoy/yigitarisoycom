@@ -22,6 +22,11 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background: #f9f8f6;
       color: #1a1a1a;
@@ -264,8 +269,11 @@
       .gallery { padding: 1rem; gap: 0.6rem; }
       .photo-row { grid-template-columns: 1fr !important; height: auto !important; }
       .photo-item { height: 280px; }
-      .photo-row.full { height: auto !important; }
-      .photo-row.full .photo-item { height: 320px; }
+      .photo-row.full { max-width: 100%;
+    height: auto !important; }
+      .photo-row.full .photo-item { aspect-ratio: auto;
+    height: 280px;
+    width: 100%; }
 
       .project-caption {
         opacity: 1;
@@ -291,6 +299,7 @@
     }
 
 .clients-logos img.invert-logo {
+  gap: 1.5rem 2rem;
   filter: grayscale(100%) brightness(0);
 }
 
@@ -422,6 +431,8 @@
 
   <script src="photos.js"></script>
   <script>
+      <script src="photos.js"></script>
+  <script>
     const galleryEl = document.getElementById('gallery');
     const shootViewEl = document.getElementById('shootView');
     const shootTitleEl = document.getElementById('shootTitle');
@@ -441,24 +452,48 @@
 
     const pageProjects = projects.filter(p => (p.category || 'work') === 'work');
 
-const normalizedProjects = pageProjects.map((proj, idx) => ({
-  ...proj,
-  slug: proj.id || slugify(proj.title, idx)
-}));
+    const normalizedProjects = pageProjects.map((proj, idx) => ({
+      ...proj,
+      slug: proj.id || slugify(proj.title, idx)
+    }));
 
+    // Fisher-Yates shuffle so photos appear in a fresh random order each visit
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
     function buildHomeGrid() {
       galleryEl.innerHTML = '';
+
+      // Flatten all images across your 'work' projects into one list
+      const allPhotos = [];
+      normalizedProjects.forEach(project => {
+        project.images.forEach(item => {
+          const file = typeof item === 'string' ? item : item.file;
+          allPhotos.push({
+            file: file,
+            project: project
+          });
+        });
+      });
+
+      const shuffledPhotos = shuffleArray(allPhotos);
+
       let i = 0;
       let rowIndex = 0;
 
-      while (i < normalizedProjects.length) {
-        const remaining = normalizedProjects.length - i;
+      while (i < shuffledPhotos.length) {
+        const remaining = shuffledPhotos.length - i;
 
         if (remaining === 1) {
           const row = document.createElement('div');
           row.className = 'photo-row full';
-          row.appendChild(makeProjectCard(normalizedProjects[i]));
+          row.appendChild(makePhotoCard(shuffledPhotos[i]));
           galleryEl.appendChild(row);
           i++;
           break;
@@ -466,9 +501,10 @@ const normalizedProjects = pageProjects.map((proj, idx) => ({
 
         const row = document.createElement('div');
         row.className = 'photo-row ' + (rowIndex % 2 === 0 ? 'big-left' : 'big-right');
-        row.appendChild(makeProjectCard(normalizedProjects[i])); i++;
-        if (i < normalizedProjects.length) {
-          row.appendChild(makeProjectCard(normalizedProjects[i]));
+        row.appendChild(makePhotoCard(shuffledPhotos[i]));
+        i++;
+        if (i < shuffledPhotos.length) {
+          row.appendChild(makePhotoCard(shuffledPhotos[i]));
           i++;
         }
         galleryEl.appendChild(row);
@@ -478,7 +514,7 @@ const normalizedProjects = pageProjects.map((proj, idx) => ({
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry, idx) => {
           if (entry.isIntersecting) {
-            setTimeout(() => entry.target.classList.add('visible'), idx * 80);
+            setTimeout(() => entry.target.classList.add('visible'), idx * 60);
             observer.unobserve(entry.target);
           }
         });
@@ -487,13 +523,14 @@ const normalizedProjects = pageProjects.map((proj, idx) => ({
       document.querySelectorAll('.photo-row').forEach(row => observer.observe(row));
     }
 
-    function makeProjectCard(project) {
+    function makePhotoCard(photoObj) {
+      const { file, project } = photoObj;
       const div = document.createElement('div');
       div.className = 'photo-item';
       div.addEventListener('click', () => openShoot(project.slug));
 
       const img = document.createElement('img');
-      img.src = 'gallery/' + project.cover;
+      img.src = 'gallery/' + file;
       img.alt = project.title;
       img.loading = 'lazy';
       img.addEventListener('load', () => img.classList.add('loaded'));
@@ -517,7 +554,6 @@ const normalizedProjects = pageProjects.map((proj, idx) => ({
         figure.classList.toggle('half', !wideOverride);
         return;
       }
-      // Portrait or square images automatically pair 2 side-by-side; landscape spans full width
       if (img.naturalWidth && img.naturalHeight && img.naturalHeight >= img.naturalWidth) {
         figure.classList.add('half');
       }
@@ -594,6 +630,8 @@ const normalizedProjects = pageProjects.map((proj, idx) => ({
     window.addEventListener('hashchange', syncWithHash);
 
     syncWithHash();
+  </script>
+
   </script>
 </body>
 </html>

@@ -14,6 +14,12 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background: #f9f8f6;
       color: #1a1a1a;
@@ -395,7 +401,6 @@
         <li><img src="logos/bay-marketing.jpg" alt="Bay Marketing" loading="lazy"></li>
         <li><img src="logos/obrien.png" alt="O'Brien Real Estate" loading="lazy"></li>
         <li><img src="logos/gili.webp" alt="Gili Constructions" class="invert-logo" loading="lazy"></li>
-
       </ul>
     </div>
   </section>
@@ -410,6 +415,8 @@
 
   <script src="photos.js"></script>
   <script>
+      <script src="photos.js"></script>
+  <script>
     const galleryEl = document.getElementById('gallery');
     const shootViewEl = document.getElementById('shootView');
     const shootTitleEl = document.getElementById('shootTitle');
@@ -417,35 +424,60 @@
     const shootNotesEl = document.getElementById('shootNotes');
     const shootPhotosEl = document.getElementById('shootPhotos');
     const shootCountEl = document.getElementById('shootCount');
-    const navPropertyEl = document.getElementById('navProperty');
+    const navHomeEl = document.getElementById('navHome');
 
     function slugify(text, fallbackIndex) {
       const cleaned = (text || '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
-      return cleaned || ('property-' + (fallbackIndex + 1));
+      return cleaned || ('shoot-' + (fallbackIndex + 1));
     }
 
-    const pageProjects = projects.filter(p => p.category === 'property');
+    const pageProjects = projects.filter(p => (p.category || 'work') === 'work');
 
     const normalizedProjects = pageProjects.map((proj, idx) => ({
       ...proj,
       slug: proj.id || slugify(proj.title, idx)
     }));
 
-    function buildGrid() {
+    // Fisher-Yates shuffle so photos appear in a fresh random order each visit
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildHomeGrid() {
       galleryEl.innerHTML = '';
+
+      // Flatten all images across your 'work' projects into one list
+      const allPhotos = [];
+      normalizedProjects.forEach(project => {
+        project.images.forEach(item => {
+          const file = typeof item === 'string' ? item : item.file;
+          allPhotos.push({
+            file: file,
+            project: project
+          });
+        });
+      });
+
+      const shuffledPhotos = shuffleArray(allPhotos);
+
       let i = 0;
       let rowIndex = 0;
 
-      while (i < normalizedProjects.length) {
-        const remaining = normalizedProjects.length - i;
+      while (i < shuffledPhotos.length) {
+        const remaining = shuffledPhotos.length - i;
 
         if (remaining === 1) {
           const row = document.createElement('div');
           row.className = 'photo-row full';
-          row.appendChild(makeProjectCard(normalizedProjects[i]));
+          row.appendChild(makePhotoCard(shuffledPhotos[i]));
           galleryEl.appendChild(row);
           i++;
           break;
@@ -453,9 +485,10 @@
 
         const row = document.createElement('div');
         row.className = 'photo-row ' + (rowIndex % 2 === 0 ? 'big-left' : 'big-right');
-        row.appendChild(makeProjectCard(normalizedProjects[i])); i++;
-        if (i < normalizedProjects.length) {
-          row.appendChild(makeProjectCard(normalizedProjects[i]));
+        row.appendChild(makePhotoCard(shuffledPhotos[i]));
+        i++;
+        if (i < shuffledPhotos.length) {
+          row.appendChild(makePhotoCard(shuffledPhotos[i]));
           i++;
         }
         galleryEl.appendChild(row);
@@ -465,7 +498,7 @@
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry, idx) => {
           if (entry.isIntersecting) {
-            setTimeout(() => entry.target.classList.add('visible'), idx * 80);
+            setTimeout(() => entry.target.classList.add('visible'), idx * 60);
             observer.unobserve(entry.target);
           }
         });
@@ -474,13 +507,14 @@
       document.querySelectorAll('.photo-row').forEach(row => observer.observe(row));
     }
 
-    function makeProjectCard(project) {
+    function makePhotoCard(photoObj) {
+      const { file, project } = photoObj;
       const div = document.createElement('div');
       div.className = 'photo-item';
       div.addEventListener('click', () => openShoot(project.slug));
 
       const img = document.createElement('img');
-      img.src = 'gallery/' + project.cover;
+      img.src = 'gallery/' + file;
       img.alt = project.title;
       img.loading = 'lazy';
       img.addEventListener('load', () => img.classList.add('loaded'));
@@ -512,7 +546,7 @@
     function openShoot(slug, updateHash = true) {
       const project = normalizedProjects.find(p => p.slug === slug);
       if (!project) {
-        showList(updateHash);
+        showHome(updateHash);
         return;
       }
 
@@ -522,7 +556,7 @@
 
       galleryEl.style.display = 'none';
       shootViewEl.classList.add('active');
-      navPropertyEl.classList.remove('active');
+      navHomeEl.classList.remove('active');
 
       shootTitleEl.textContent = project.title;
       shootMetaEl.textContent = [project.subtitle, project.images.length + ' Photos'].filter(Boolean).join(' · ');
@@ -551,35 +585,37 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function showList(updateHash = true) {
+    function showHome(updateHash = true) {
       if (updateHash && window.location.hash) {
         history.pushState('', document.title, window.location.pathname + window.location.search);
       }
       shootViewEl.classList.remove('active');
       galleryEl.style.display = 'flex';
-      navPropertyEl.classList.add('active');
-      buildGrid();
+      navHomeEl.classList.add('active');
+      buildHomeGrid();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function syncWithHash() {
       const rawHash = window.location.hash.replace(/^#\/?|\/$/g, '');
-      if (rawHash && rawHash !== 'property') {
+      if (rawHash && rawHash !== 'home') {
         openShoot(rawHash, false);
       } else {
-        showList(false);
+        showHome(false);
       }
     }
 
-    document.getElementById('backTop').addEventListener('click', () => showList(true));
-    document.getElementById('backBottom').addEventListener('click', () => showList(true));
-    navPropertyEl.addEventListener('click', (e) => {
+    document.getElementById('backTop').addEventListener('click', () => showHome(true));
+    document.getElementById('backBottom').addEventListener('click', () => showHome(true));
+    navHomeEl.addEventListener('click', (e) => {
       e.preventDefault();
-      showList(true);
+      showHome(true);
     });
     window.addEventListener('hashchange', syncWithHash);
 
     syncWithHash();
+  </script>
+
   </script>
 </body>
 </html>

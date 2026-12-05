@@ -212,7 +212,7 @@
     footer a { color: #999; text-decoration: none; }
     footer a:hover { color: #1a1a1a; }
 
-    /* Mobile: 2 portraits side-by-side, landscapes full width */
+    /* Mobile: gap-free rows — 2 portraits side-by-side, landscapes full-width */
     @media (max-width: 768px) {
       header {
         padding: 0 0.9rem;
@@ -229,29 +229,41 @@
       .gallery {
         column-count: unset;
         column-gap: unset;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        display: flex;
+        flex-direction: column;
         gap: 0.65rem;
         padding: 0.85rem;
       }
 
-      .photo-item {
+      .mobile-group-landscape {
+        display: block;
+        width: 100%;
+      }
+      .mobile-group-landscape .photo-item {
         margin-bottom: 0;
+        width: 100%;
       }
-
-      .photo-item.is-landscape {
-        grid-column: span 2;
-      }
-      .photo-item.is-landscape img {
+      .mobile-group-landscape .photo-item img {
         width: 100%;
         height: auto;
       }
 
-      .photo-item.is-portrait {
-        grid-column: span 1;
+      .mobile-group-portrait {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.65rem;
+        width: 100%;
+      }
+      .mobile-group-portrait .photo-item {
+        margin-bottom: 0;
         aspect-ratio: 4 / 5;
       }
-      .photo-item.is-portrait img {
+      .mobile-group-portrait .photo-item.solo-portrait {
+        grid-column: span 2;
+        aspect-ratio: 4 / 5;
+        max-height: 440px;
+      }
+      .mobile-group-portrait .photo-item img {
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -321,6 +333,7 @@
 
     let activePhotos = [];
     let currentIndex = 0;
+    let resizeTimer = null;
 
     function shuffleArray(arr) {
       const copy = [...arr];
@@ -367,9 +380,10 @@
       if (e.key === 'ArrowRight') showLightboxAt(currentIndex + 1);
     });
 
-    function makePhotoCard(item, index) {
+    function createCardElement(item) {
       const div = document.createElement('div');
-      div.className = 'photo-item is-landscape';
+      div.className = 'photo-item';
+      div.dataset.index = String(item.index);
 
       const img = document.createElement('img');
       img.src = item.src;
@@ -377,24 +391,76 @@
       img.decoding = 'async';
 
       img.addEventListener('load', () => {
-        if (img.naturalHeight > img.naturalWidth) {
-          div.classList.remove('is-landscape');
-          div.classList.add('is-portrait');
-        } else {
-          div.classList.remove('is-portrait');
-          div.classList.add('is-landscape');
+        const portrait = img.naturalHeight > img.naturalWidth;
+        if (item.isPortrait !== portrait) {
+          item.isPortrait = portrait;
+          if (window.innerWidth <= 768) {
+            renderGallery();
+          }
         }
         if (img.decode) img.decode().catch(() => {});
       });
 
       img.addEventListener('error', () => {
-        div.style.display = 'none';
+        item.broken = true;
+        renderGallery();
       });
 
-      div.addEventListener('click', () => showLightboxAt(index));
+      div.addEventListener('click', () => showLightboxAt(item.index));
       div.appendChild(img);
       return div;
     }
+
+    function renderMobileGapFree(validItems) {
+      let i = 0;
+      while (i < validItems.length) {
+        const current = validItems[i];
+
+        if (!current.isPortrait) {
+          const wrap = document.createElement('div');
+          wrap.className = 'mobile-group-landscape';
+          wrap.appendChild(createCardElement(current));
+          galleryEl.appendChild(wrap);
+          i++;
+          continue;
+        }
+
+        const portraitBatch = [];
+        while (i < validItems.length && validItems[i].isPortrait && portraitBatch.length < 2) {
+          portraitBatch.push(validItems[i]);
+          i++;
+        }
+
+        const pairRow = document.createElement('div');
+        pairRow.className = 'mobile-group-portrait';
+        portraitBatch.forEach((pItem) => {
+          const card = createCardElement(pItem);
+          if (portraitBatch.length === 1) {
+            card.classList.add('solo-portrait');
+          }
+          pairRow.appendChild(card);
+        });
+        galleryEl.appendChild(pairRow);
+      }
+    }
+
+    function renderGallery() {
+      const validItems = activePhotos.filter((p) => !p.broken);
+      galleryEl.innerHTML = '';
+
+      if (window.innerWidth <= 768) {
+        renderMobileGapFree(validItems);
+      } else {
+        validItems.forEach((item) => {
+          galleryEl.appendChild(createCardElement(item));
+        });
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderGallery, 120);
+    });
 
     function buildHomeGrid() {
       const list = typeof projects !== 'undefined' && Array.isArray(projects) ? projects : [];
@@ -408,17 +474,16 @@
           if (file) {
             rawPhotos.push({
               src: 'gallery/' + file,
-              alt: (project.title || 'Photo') + ' ' + (idx + 1)
+              alt: (project.title || 'Photo') + ' ' + (idx + 1),
+              isPortrait: false,
+              broken: false
             });
           }
         });
       });
 
-      activePhotos = shuffleArray(rawPhotos);
-      galleryEl.innerHTML = '';
-      activePhotos.forEach((item, idx) => {
-        galleryEl.appendChild(makePhotoCard(item, idx));
-      });
+      activePhotos = shuffleArray(rawPhotos).map((item, idx) => ({ ...item, index: idx }));
+      renderGallery();
     }
 
     buildHomeGrid();

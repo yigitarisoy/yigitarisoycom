@@ -46,8 +46,6 @@ const projects = [
 "photo76.jpg",
 "photo77.jpg",
 "photo78.jpg",
-"photo79.jpg",
-"photo80.jpg",
 "photo81.jpg",
 "photo82.jpg",
     ]
